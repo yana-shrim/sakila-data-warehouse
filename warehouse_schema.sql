@@ -44,7 +44,7 @@ CREATE TABLE `dim_customer` (
   KEY `idx_dim_customer_country` (`country`),
   CONSTRAINT `chk_dim_customer_flags` CHECK (((`is_active` in (0,1)) and (`is_current` in (0,1)))),
   CONSTRAINT `chk_dim_customer_validity` CHECK ((`valid_to` >= `valid_from`))
-) ENGINE=InnoDB AUTO_INCREMENT=600 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -96,7 +96,7 @@ CREATE TABLE `dim_film` (
   PRIMARY KEY (`film_key`),
   UNIQUE KEY `uq_dim_film_film_id` (`film_id`),
   KEY `idx_dim_film_category` (`category_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=1001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -117,7 +117,7 @@ CREATE TABLE `dim_staff` (
   PRIMARY KEY (`staff_key`),
   UNIQUE KEY `uq_dim_staff_staff_id` (`staff_id`),
   CONSTRAINT `chk_dim_staff_active` CHECK ((`is_active` in (0,1)))
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -138,7 +138,7 @@ CREATE TABLE `dim_store` (
   `postal_code` varchar(10) DEFAULT NULL,
   PRIMARY KEY (`store_key`),
   UNIQUE KEY `uq_dim_store_store_id` (`store_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -167,7 +167,7 @@ CREATE TABLE `fact_inventory` (
   CONSTRAINT `chk_inventory_balance` CHECK ((`total_copies` = (`available_copies` + `rented_copies`))),
   CONSTRAINT `chk_inventory_non_negative` CHECK (((`total_copies` >= 0) and (`available_copies` >= 0) and (`rented_copies` >= 0) and (`overdue_copies` >= 0))),
   CONSTRAINT `chk_inventory_overdue` CHECK ((`overdue_copies` <= `rented_copies`))
-) ENGINE=InnoDB AUTO_INCREMENT=10001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -209,7 +209,7 @@ CREATE TABLE `fact_payment` (
   CONSTRAINT `chk_payment_amounts` CHECK (((`payment_amount` >= 0) and (`base_fee` >= 0) and (`late_fee` >= 0))),
   CONSTRAINT `chk_payment_count` CHECK ((`payment_count` = 1)),
   CONSTRAINT `chk_payment_split` CHECK ((`payment_amount` = (`base_fee` + `late_fee`)))
-) ENGINE=InnoDB AUTO_INCREMENT=16045 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -256,8 +256,34 @@ CREATE TABLE `fact_rental_lifecycle` (
   CONSTRAINT `chk_lifecycle_flags` CHECK (((`is_late` in (0,1)) and (`is_returned` in (0,1)))),
   CONSTRAINT `chk_lifecycle_non_negative` CHECK ((((`rent_duration` is null) or (`rent_duration` >= 0)) and ((`days_overdue` is null) or (`days_overdue` >= 0)))),
   CONSTRAINT `chk_lifecycle_open_rental` CHECK (((`is_returned` = 1) or ((`is_late` = 0) and (`rent_duration` is null) and (`days_overdue` is null))))
-) ENGINE=InnoDB AUTO_INCREMENT=16045 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+--
+-- Reserved rows required by the ETL (Open date, Unknown members)
+--
+
+INSERT INTO `dim_date`
+    (`date_key`, `full_date`, `day_of_month`, `day_name`, `day_of_week`, `week_of_year`,
+     `month_number`, `month_name`, `quarter_number`, `year_number`, `is_weekend`, `is_data_period`)
+VALUES
+    (99991231, '9999-12-31', 31, 'Open', 0, 0, 12, 'Open', 4, 9999, 0, 0);
+
+INSERT INTO `dim_film`
+    (`film_key`, `film_id`, `title`, `category_name`, `language_name`, `release_year`, `rating`,
+     `rental_duration`, `rental_rate`, `film_length`, `replacement_cost`, `special_features`)
+VALUES
+    (-1, 0, 'Unknown', 'Unknown', 'Unknown', NULL, NULL, 0, 0.00, NULL, 0.00, NULL);
+
+INSERT INTO `dim_store`
+    (`store_key`, `store_id`, `manager_name`, `address`, `district`, `city`, `country`, `postal_code`)
+VALUES
+    (-1, 0, 'Unknown', 'Unknown', 'Unknown', 'Unknown', 'Unknown', NULL);
+
+INSERT INTO `dim_staff`
+    (`staff_key`, `staff_id`, `first_name`, `last_name`, `full_name`, `store_id`, `is_active`)
+VALUES
+    (-1, 0, 'Unknown', 'Unknown', 'Unknown', 0, 0);
+
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
