@@ -1,0 +1,29 @@
+# Sensitive credentials
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+venv/
+venv312/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# IDE settings
+.vscode/
+
+# Great Expectations local artifacts
+gx/uncommitted/
+great_expectations/uncommitted/
+
+# Logs and temporary files
+*.log
+.DS_Store
+Thumbs.db
